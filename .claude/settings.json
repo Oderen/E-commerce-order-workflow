@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env*)",
+      "Read(./**/.env*)",
+      "Read(./**/*.log)",
+      "Read(./**/node_modules/**)",
+      "Read(./**/dist/**)",
+      "Bash(rm -rf *)",
+      "Bash(git push *)",
+      "Bash(npm publish *)",
+      "Bash(cat .env*)",
+      "Bash(cat */.env*)"
+    ],
+    "ask": ["Bash(git commit *)", "Bash(npm install *)", "Bash(npm uninstall *)", "Bash(npx *)"],
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git branch *)",
+      "Bash(git stash *)",
+      "Bash(ls *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(tree *)",
+      "Bash(mkdir *)",
+      "Bash(jq *)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint *)",
+      "Bash(npm run build)",
+      "Bash(npm run build *)",
+      "Bash(npm run dev)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run test *)",
+      "Bash(npm ls *)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx tsc -b)",
+      "Bash(npx vitest run *)",
+      "Bash(docker compose ps)",
+      "Bash(docker compose logs *)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(curl -i http://localhost:*)",
+      "Bash(curl -X * http://localhost:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard-bash.sh\"",
+            "timeout": 10,
+            "statusMessage": "Checking command against file-access rules"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard-subagent-prompt.sh\"",
+            "timeout": 10,
+            "statusMessage": "Checking subagent prompt restates the secrets ban"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/format-and-lint.sh\"",
+            "timeout": 30,
+            "statusMessage": "Formatting with Prettier and linting with oxlint"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard-changelog.sh\"",
+            "timeout": 15,
+            "statusMessage": "Checking CHANGELOG.md was updated"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mkdir -p tmp && jq -r '\"\\n---\\n\\n### \" + (now|strftime(\"%Y-%m-%d %H:%M UTC\")) + \"\\n\\n\" + (.prompt // \"\")' >> tmp/ai-usage-log.md 2>/dev/null || true",
+            "async": true,
+            "statusMessage": "Logging prompt for deliverable"
+          }
+        ]
+      }
+    ]
+  }
+}
