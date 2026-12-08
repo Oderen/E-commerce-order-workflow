@@ -13,7 +13,7 @@
       "Bash(cat .env*)",
       "Bash(cat */.env*)"
     ],
-    "ask": ["Bash(git commit *)", "Bash(npm install *)", "Bash(npm uninstall *)", "Bash(npx *)"],
+    "ask": ["Bash(git commit *)", "Bash(npx *)"],
     "allow": [
       "Read",
       "Glob",
