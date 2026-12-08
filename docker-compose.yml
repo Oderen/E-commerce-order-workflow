@@ -20,7 +20,9 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: dev
-    command: npm run dev
+    # dev: npm run dev
+    # debug: npm run debug
+    command: npm run debug
     restart: unless-stopped
     depends_on:
       - postgres
