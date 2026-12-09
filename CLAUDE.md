@@ -13,11 +13,6 @@ e-commerce project with customer and product management.
   Express 5 + TypeORM + PostgreSQL. Payments, the 10-minute expiry job, confirmation emails, and refunds
   (`task.md` §7.2–§7.4) are **not implemented yet**.
 - `frontend/` is still an unmodified Vite + React + TypeScript scaffold — no app-specific code exists yet.
-- Design/architecture decisions for the implemented slice are written up in
-  `docs/order-creation-design.md` (produced by the `architector` subagent); the original delivery plan is
-  in `.claude/plan/order-creation-plan.md`. Read these before extending the Orders module so new work
-  matches existing decisions (e.g. money-as-integer-minor-units, server-side price resolution, snapshot
-  columns on `Order`/`OrderItem`) instead of re-deciding them.
 
 ## File Access
 
@@ -34,8 +29,6 @@ what actually covers the remaining spellings — see `## Hooks` below.
 - `backend/` — Express 5 + TypeScript + TypeORM/PostgreSQL. See `## Backend` below.
 - `frontend/` — React + TypeScript app, scaffolded with Vite; no Orders UI yet.
 - `task.md` — the assessment brief; authoritative source for business requirements and deliverables.
-- `docs/order-creation-design.md` — architecture/design doc for the order-creation slice.
-- `.claude/plan/order-creation-plan.md` — the delivery plan this slice was implemented against.
 - `docker-compose.yml` — local PostgreSQL 17 (`e_commerce` DB) plus a `server` service building
   `backend/Dockerfile` (dev target runs `npm run debug`, i.e. `tsx watch --inspect`); mounts `./backend`
   into the container and exposes `3000` (app) and `9229` (debugger).
@@ -101,11 +94,7 @@ Config/observability: `src/common/config/env.ts` validates all env vars eagerly 
 (winston, JSON) and `metrics.ts` (`prom-client`, scraped at `/metrics`) are the only logging/metrics
 entry points.
 
-Money/pricing conventions (see `docs/order-creation-design.md` §0 for the full rationale): all amounts are
-integer minor units; VAT rates are stored as basis points and snapshotted onto the order at creation time;
-`Order`/`OrderItem` snapshot customer/product fields (currency, delivery country, unit price, coupon
-details) that could change after the fact, rather than joining live for history; PKs are app-generated
-UUIDs (`node:crypto.randomUUID()`) to avoid depending on Postgres `uuid-ossp`/`pgcrypto` extensions.
+Money/pricing conventions: all amounts are integer minor units; VAT rates are stored as basis points and snapshotted onto the order at creation time; `Order`/`OrderItem` snapshot customer/product fields (currency, delivery country, unit price, coupon details) that could change after the fact, rather than joining live for history; PKs are app-generated UUIDs (`node:crypto.randomUUID()`) to avoid depending on Postgres `uuid-ossp`/`pgcrypto` extensions.
 
 `tsconfig.json` has `emitDecoratorMetadata: false` deliberately (see inline comment) — TypeORM entities
 must keep every `@Column()`/relation decorator's type fully explicit; don't rely on implicit
@@ -145,7 +134,7 @@ backend- or frontend-specific rule files have been added yet. If one is added la
 touching files its `paths:` glob matches; it takes precedence over general conventions and over your
 defaults. If a rule conflicts with an explicit user instruction, the user wins — say which rule you're
 departing from. Subagents don't inherit `CLAUDE.md`, so when delegating backend or frontend work, restate
-the relevant conventions (from this file and/or `docs/order-creation-design.md`) in the subagent's prompt.
+the relevant conventions in the subagent's prompt.
 
 ## Subagent Pipeline
 
