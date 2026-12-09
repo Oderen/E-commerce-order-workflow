@@ -9,7 +9,19 @@
     "outDir": "dist",
     "strict": true,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
+    // Deliberately false, not the original true: TypeORM only needs emitDecoratorMetadata for
+    // @Column() calls that omit an explicit type, and no entity in this codebase does that —
+    // every decorator already states its type explicitly. With it on, TypeScript emits
+    // `__metadata("design:type", <Class>)` right after each decorated property, which forces an
+    // eager, synchronous reference to the *other* side of any entity pair that references each
+    // other (Customer <-> DiscountCoupon pre-existing, Order <-> OrderItem added by this slice).
+    // Under Node's real ESM module evaluation that eager reference lands in the dependency's
+    // temporal dead zone ("Cannot access 'Customer' before initialization") the moment two such
+    // entities are loaded together — reproducible via `npm run migration:run`/`migration:generate`
+    // and on every app boot, independent of any import ordering. Turning this off removes the
+    // only thing that needed the live class value synchronously, without changing any entity's
+    // actual column/relation metadata (which is already fully explicit).
+    "emitDecoratorMetadata": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,

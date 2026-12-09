@@ -12,3 +12,18 @@ export enum ProductCategory {
   FURNITURE = "furniture",
   ELECTRONICS = "electronics",
 }
+
+export enum OrderStatus {
+  PENDING = "pending",
+  CONFIRMED = "confirmed",
+  CANCELLED = "cancelled",
+  EXPIRED = "expired",
+}
+
+export enum PaymentStatus {
+  PENDING = "pending",
+  PAID = "paid",
+  FAILED = "failed",
+  EXPIRED = "expired",
+  REFUNDED = "refunded",
+}
