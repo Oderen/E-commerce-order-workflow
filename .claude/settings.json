@@ -107,7 +107,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mkdir -p tmp && jq -r '\"\\n---\\n\\n### \" + (now|strftime(\"%Y-%m-%d %H:%M UTC\")) + \"\\n\\n\" + (.prompt // \"\")' >> tmp/ai-usage-log.md 2>/dev/null || true",
+            "command": "dir=\"${CLAUDE_PROJECT_DIR:-.}/tmp\"; mkdir -p \"$dir\" && jq -r '\"\\n---\\n\\n### \" + (now|strftime(\"%Y-%m-%d %H:%M UTC\")) + \"\\n\\n\" + (.prompt // \"\")' >> \"$dir/ai-usage-log.md\" 2>/dev/null || true",
             "async": true,
             "statusMessage": "Logging prompt for deliverable"
           }
