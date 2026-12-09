@@ -4,13 +4,22 @@ import { z } from "zod";
 const envSchema = z.object({
   app: z.object({
     port: z.coerce.number().int().positive(),
+    corsAllowedOrigins: z
+      .string()
+      .transform((value) =>
+        value
+          .split(",")
+          .map((origin) => origin.trim())
+          .filter((origin) => origin.length > 0),
+      )
+      .pipe(z.array(z.string().url()).min(1)),
   }),
   database: z.object({
-    host: z.string().min(1).default("localhost"),
-    port: z.coerce.number().int().positive().default(5432),
-    username: z.string().min(1).default("postgres"),
-    password: z.string().min(1).default("postgres"),
-    name: z.string().min(1).default("orders_db"),
+    host: z.string().min(1),
+    port: z.coerce.number().int().positive(),
+    username: z.string().min(1),
+    password: z.string().min(1),
+    name: z.string().min(1),
   }),
   logger: z.object({
     level: z.string(),
@@ -21,7 +30,8 @@ const envSchema = z.object({
 function loadEnv() {
   const result = envSchema.safeParse({
     app: {
-      port: Number(process.env.PORT),
+      port: Number(process.env.APP_PORT),
+      corsAllowedOrigins: process.env.APP_CORS_ALLOWED_ORIGINS,
     },
     database: {
       host: process.env.DB_HOST,
