@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 
-import type ExtendedExpressRequest from "../../types/extended-express-request.interface.ts";
+import type ExtendedExpressRequest from "../types/extended-express-request.interface.js";
 
-import { logger } from "../../config/logger.js";
-import { httpRequestDurationSeconds, httpRequestsTotal } from "../../config/metrics.js";
+import { logger } from "../config/logger.js";
+import { httpRequestDurationSeconds, httpRequestsTotal } from "../config/metrics.js";
 
 function resolveRoute(req: Request): string {
   if (req.route) {

@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 
-import type ExtendedExpressRequest from "../../types/extended-express-request.interface.ts";
+import type ExtendedExpressRequest from "../types/extended-express-request.interface.js";
 
-import { logger } from "../../config/logger.js";
+import { logger } from "../config/logger.js";
 import { CustomError } from "../errors/custom-error.js";
 
 export function errorHandlerMiddleware(

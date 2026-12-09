@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
-import { ENV_VARS } from "../config/env.js";
+import { ENV_VARS } from "../common/config/env.js";
 
 export const AppDataSource = new DataSource({
   type: "postgres",

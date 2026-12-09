@@ -1,5 +1,5 @@
 import { Column, Entity, OneToMany, PrimaryColumn } from "typeorm";
-import { DeliveryCountry, OrderCurrency } from "../../types/enums.js";
+import { DeliveryCountry, OrderCurrency } from "../../common/types/enums.js";
 import { DiscountCoupon } from "./discount-coupon.entity.js";
 
 // id is a pre-existing string identifier from seed data, not a generated key.

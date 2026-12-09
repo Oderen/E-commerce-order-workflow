@@ -1,5 +1,5 @@
 import { Column, Entity, Index, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { ProductCategory } from "../../types/enums.js";
+import { ProductCategory } from "../../common/types/enums.js";
 import { Customer } from "./customer.entity.js";
 
 // Coupon codes aren't globally unique in the spec, only unique per customer, so the PK is a

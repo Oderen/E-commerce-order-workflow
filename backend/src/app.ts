@@ -2,7 +2,7 @@ import express from "express";
 import { errorHandlerMiddleware } from "./common/middlewares/error-handler.middleware.js";
 import { notFoundMiddleware } from "./common/middlewares/not-found.middleware.js";
 import { requestLoggerMiddleware } from "./common/middlewares/request-logger.middleware.js";
-import { metricsRegistry } from "./config/metrics.js";
+import { metricsRegistry } from "./common/config/metrics.js";
 
 export function createApp() {
   const app = express();
