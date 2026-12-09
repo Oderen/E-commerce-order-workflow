@@ -18,3 +18,10 @@ export const httpRequestsTotal = new Counter({
   labelNames: ["method", "route", "status_code"],
   registers: [metricsRegistry],
 });
+
+export const orderPaymentAttemptsTotal = new Counter({
+  name: "order_payment_attempts_total",
+  help: "Total number of simulated order payment attempts",
+  labelNames: ["outcome"],
+  registers: [metricsRegistry],
+});

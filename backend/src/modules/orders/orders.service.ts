@@ -4,9 +4,16 @@ import { In, type EntityManager } from "typeorm";
 import { AppDataSource } from "../../database/data-source.js";
 import { ConflictError } from "../../common/errors/conflict-error.js";
 import { EntityNotFoundError } from "../../common/errors/entity-not-found-error.js";
+import { OrderNotPayableError } from "../../common/errors/order-not-payable-error.js";
 import { UnprocessableEntityError } from "../../common/errors/unprocessable-entity-error.js";
+import { orderPaymentAttemptsTotal } from "../../common/config/metrics.js";
 import { logger } from "../../common/config/logger.js";
-import { OrderCurrency, OrderStatus, PaymentStatus } from "../../common/types/enums.js";
+import {
+  OrderCurrency,
+  OrderStatus,
+  type PaymentOutcome,
+  PaymentStatus,
+} from "../../common/types/enums.js";
 import type { Customer } from "../../database/entities/customer.entity.js";
 import { DiscountCoupon } from "../../database/entities/discount-coupon.entity.js";
 import { Order } from "../../database/entities/order.entity.js";
@@ -14,6 +21,7 @@ import { OrderItem } from "../../database/entities/order-item.entity.js";
 import { Product } from "../../database/entities/product.entity.js";
 import { customerComplexQueryRepository } from "../customers/customers.repository.js";
 import { priceForCurrency } from "../products/helpers/price-for-currency.helper.js";
+import { isOrderPayable, nextStatesForOutcome } from "./helpers/payment-transitions.js";
 import { resolveCoupon } from "./helpers/resolve-coupon.helper.js";
 import { assertSupportedDeliveryCountry } from "./helpers/supported-delivery-countries.js";
 import { formatToOrderDto } from "./helpers/to-order-dto.helper.js";
@@ -118,16 +126,50 @@ export class OrdersService {
   }
 
   async getOrderById(id: string): Promise<OrderDto> {
-    const order = await AppDataSource.manager.getRepository(Order).findOne({
-      where: { id },
-      relations: { items: true },
+    return this.loadOrderDto(id);
+  }
+
+  async simulatePayment(input: { orderId: string; outcome: PaymentOutcome }): Promise<OrderDto> {
+    const { orderId, outcome } = input;
+
+    const result = await AppDataSource.transaction(async (manager) => {
+      // Relations must be omitted here: Postgres rejects `SELECT ... FOR UPDATE` against queries
+      // that outer-join nullable relations (e.g. appliedCoupon), so the locked read stays scalar
+      // and the full DTO (with items) is reloaded via loadOrderDto after the transaction commits.
+      const order = await manager.getRepository(Order).findOne({
+        where: { id: orderId },
+        lock: { mode: "pessimistic_write" },
+      });
+
+      if (!order) {
+        throw new EntityNotFoundError(`Order ${orderId} not found`);
+      }
+
+      if (!isOrderPayable(order.status, order.paymentStatus)) {
+        throw new OrderNotPayableError(order.id, order.status, order.paymentStatus);
+      }
+
+      const { status, paymentStatus } = nextStatesForOutcome(outcome);
+      order.status = status;
+      order.paymentStatus = paymentStatus;
+
+      await manager.save(order);
+
+      return order;
     });
 
-    if (!order) {
-      throw new EntityNotFoundError(`Order ${id} not found`);
-    }
+    orderPaymentAttemptsTotal.inc({ outcome });
 
-    return formatToOrderDto(order);
+    logger.info({
+      requestType: "order-payment-simulated",
+      orderId: result.id,
+      outcome,
+      status: result.status,
+      paymentStatus: result.paymentStatus,
+      totalPayableMinor: result.totalPayableMinor,
+    });
+
+    return this.loadOrderDto(orderId);
   }
 
   async listOrders(
@@ -153,6 +195,24 @@ export class OrdersService {
       limit: input.limit,
       offset: input.offset,
     };
+  }
+
+  /**
+   * Loads a full order (with items) by id and maps it to the response DTO. Shared by
+   * getOrderById and simulatePayment so both return the exact same shape after their own
+   * read/write steps.
+   */
+  private async loadOrderDto(id: string): Promise<OrderDto> {
+    const order = await AppDataSource.manager.getRepository(Order).findOne({
+      where: { id },
+      relations: { items: true },
+    });
+
+    if (!order) {
+      throw new EntityNotFoundError(`Order ${id} not found`);
+    }
+
+    return formatToOrderDto(order);
   }
 
   /**

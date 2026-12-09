@@ -28,3 +28,8 @@ export enum PaymentStatus {
   EXPIRED = "expired",
   REFUNDED = "refunded",
 }
+
+export enum PaymentOutcome {
+  SUCCESS = "success",
+  FAILURE = "failure",
+}

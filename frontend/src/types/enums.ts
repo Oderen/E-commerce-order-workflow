@@ -17,6 +17,13 @@ export const PaymentStatus = {
 
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
+export const PaymentOutcome = {
+  SUCCESS: "success",
+  FAILURE: "failure",
+} as const;
+
+export type PaymentOutcome = (typeof PaymentOutcome)[keyof typeof PaymentOutcome];
+
 export const ProductCategory = {
   FURNITURE: "furniture",
   ELECTRONICS: "electronics",

@@ -1,16 +1,49 @@
+import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { simulatePayment } from "../api/orders.js";
 import { ErrorPanel } from "../components/ErrorPanel.js";
+import { isOrderNotPayableError } from "../features/orders/order-not-payable.js";
+import { useAction } from "../hooks/use-action.js";
 import { useOrder } from "../hooks/use-order.js";
 import { formatMoney, formatVatRate } from "../lib/money.js";
 import { orderStatusLabels, paymentStatusLabels } from "../lib/labels.js";
+import { statusBadgeClassName } from "../lib/status-badge.js";
+import { PaymentOutcome } from "../types/enums.js";
+import type { OrderDto } from "../types/api.js";
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const justCreated = Boolean((location.state as { justCreated?: boolean } | null)?.justCreated);
 
-  const { data, error, isLoading } = useOrder(id);
-  const order = data?.data;
+  const { data, error, isLoading, reload } = useOrder(id);
+  const [paidOrder, setPaidOrder] = useState<OrderDto | null>(null);
+  const order = paidOrder ?? data?.data;
+
+  const {
+    run: runSimulatePayment,
+    isPending: isPaying,
+    error: payError,
+    reset: resetPayError,
+  } = useAction((outcome: PaymentOutcome) => {
+    if (!id) {
+      return Promise.reject(new Error("Missing order id"));
+    }
+    return simulatePayment(id, outcome);
+  });
+
+  async function handlePay(outcome: PaymentOutcome) {
+    const result = await runSimulatePayment(outcome);
+    if (result) {
+      setPaidOrder(result.data);
+    }
+  }
+
+  function handleRefresh() {
+    resetPayError();
+    setPaidOrder(null);
+    reload();
+  }
 
   if (error?.status === 404) {
     return (
@@ -34,16 +67,20 @@ export function OrderDetailPage() {
 
       {order && (
         <>
-          <p>
-            Order status:{" "}
-            <span className="status-badge">{orderStatusLabels[order.status] ?? order.status}</span>
-          </p>
-          <p style={{ marginTop: "0.5rem" }}>
-            Payment status:{" "}
-            <span className="status-badge">
-              {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
-            </span>
-          </p>
+          <div aria-live="polite">
+            <p>
+              Order status:{" "}
+              <span className={statusBadgeClassName(order.status)}>
+                {orderStatusLabels[order.status] ?? order.status}
+              </span>
+            </p>
+            <p style={{ marginTop: "0.5rem" }}>
+              Payment status:{" "}
+              <span className={statusBadgeClassName(order.paymentStatus)}>
+                {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+              </span>
+            </p>
+          </div>
 
           <table style={{ marginTop: "1rem" }}>
             <thead>
@@ -91,9 +128,52 @@ export function OrderDetailPage() {
             <dd>{formatMoney(order.totals.totalPayableMinor, order.currency)}</dd>
           </dl>
 
-          <p className="product-card__note" style={{ marginTop: "1rem" }}>
-            Payment and refund actions are not available yet.
-          </p>
+          {order.status === "pending" &&
+          (order.paymentStatus === "pending" || order.paymentStatus === "failed") ? (
+            <div style={{ marginTop: "1rem" }}>
+              {order.paymentStatus === "failed" && (
+                <p className="error-text">The last payment attempt failed. You can try again.</p>
+              )}
+              <button
+                type="button"
+                className="primary"
+                disabled={isPaying}
+                onClick={() => handlePay(PaymentOutcome.SUCCESS)}
+              >
+                Simulate successful payment
+              </button>{" "}
+              <button
+                type="button"
+                disabled={isPaying}
+                onClick={() => handlePay(PaymentOutcome.FAILURE)}
+              >
+                Simulate failed payment
+              </button>
+            </div>
+          ) : order.paymentStatus === "paid" ? (
+            <div style={{ marginTop: "1rem" }}>
+              <p className="notice-success">Payment successful — your order is confirmed.</p>
+              <p className="product-card__note">Refund actions are not available yet.</p>
+            </div>
+          ) : (
+            <p className="product-card__note" style={{ marginTop: "1rem" }}>
+              No payment actions are available for this order.
+            </p>
+          )}
+
+          {payError && (
+            <div className="error-panel">
+              {isOrderNotPayableError(payError) && (
+                <p className="error-text">
+                  This order&apos;s payment status changed. Refresh to see the current state.
+                </p>
+              )}
+              <p className="error-text">{payError.message}</p>
+              <button type="button" onClick={handleRefresh}>
+                Refresh order status
+              </button>
+            </div>
+          )}
         </>
       )}
 

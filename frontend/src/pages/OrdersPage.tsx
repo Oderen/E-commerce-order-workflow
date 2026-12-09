@@ -5,6 +5,7 @@ import { ORDERS_PAGE_SIZE } from "../lib/constants.js";
 import { formatDateTime } from "../lib/dates.js";
 import { orderStatusLabels, paymentStatusLabels } from "../lib/labels.js";
 import { formatMoney } from "../lib/money.js";
+import { statusBadgeClassName } from "../lib/status-badge.js";
 
 export function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,10 +90,10 @@ export function OrdersPage() {
           <li key={order.id} className="order-list__item">
             <Link to={`/orders/${order.id}`}>
               <span className="order-list__id">Order #{order.id}</span>
-              <span className="status-badge">
+              <span className={statusBadgeClassName(order.status)}>
                 Order: {orderStatusLabels[order.status] ?? order.status}
               </span>
-              <span className="status-badge">
+              <span className={statusBadgeClassName(order.paymentStatus)}>
                 Payment: {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
               </span>
               <span>Total: {formatMoney(order.totalPayableMinor, order.currency)}</span>

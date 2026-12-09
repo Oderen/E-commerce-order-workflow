@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { OrderStatus, PaymentStatus } from "../../common/types/enums.js";
+import { OrderStatus, PaymentOutcome, PaymentStatus } from "../../common/types/enums.js";
 
 export const MAX_LINE_QUANTITY = 999;
 export const MAX_CART_LINES = 50;
@@ -77,3 +77,17 @@ export const listOrdersQuerySchema = z.object({
 });
 
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
+
+export const simulatePaymentParamsSchema = z.object({
+  id: z.string().uuid("id must be a valid UUID"),
+});
+
+export const simulatePaymentSchema = z
+  .object({
+    outcome: z.enum(Object.values(PaymentOutcome) as [PaymentOutcome, ...PaymentOutcome[]], {
+      message: `outcome must be one of: ${Object.values(PaymentOutcome).join(", ")}`,
+    }),
+  })
+  .strict();
+
+export type SimulatePaymentBody = z.infer<typeof simulatePaymentSchema>;

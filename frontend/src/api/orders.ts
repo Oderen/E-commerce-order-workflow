@@ -6,6 +6,7 @@ import type {
   OrderRequestBody,
   OrderSummaryDto,
 } from "../types/api.js";
+import type { PaymentOutcome } from "../types/enums.js";
 
 export interface ListOrdersParams {
   email: string;
@@ -43,4 +44,16 @@ export function listOrders(
 
 export function getOrderById(id: string, signal?: AbortSignal): Promise<{ data: OrderDto }> {
   return request<{ data: OrderDto }>(`/orders/${id}`, { signal });
+}
+
+export function simulatePayment(
+  id: string,
+  outcome: PaymentOutcome,
+  signal?: AbortSignal,
+): Promise<{ data: OrderDto }> {
+  return request<{ data: OrderDto }>(`/orders/${id}/payments`, {
+    method: "POST",
+    body: { outcome },
+    signal,
+  });
 }

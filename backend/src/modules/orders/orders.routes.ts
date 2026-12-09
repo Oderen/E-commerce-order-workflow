@@ -10,12 +10,15 @@ import {
   getOrderByIdHandler,
   listOrdersHandler,
   quoteOrderHandler,
+  simulatePaymentHandler,
 } from "./orders.controller.js";
 import {
   createOrderSchema,
   getOrderByIdParamsSchema,
   listOrdersQuerySchema,
   quoteOrderSchema,
+  simulatePaymentParamsSchema,
+  simulatePaymentSchema,
 } from "./orders.validators.js";
 
 export const ordersRouter = Router();
@@ -25,3 +28,10 @@ ordersRouter.get("/:id", validateParams(getOrderByIdParamsSchema), getOrderByIdH
 
 ordersRouter.post("/quote", validateBody(quoteOrderSchema), quoteOrderHandler);
 ordersRouter.post("/", validateBody(createOrderSchema), createOrderHandler);
+
+ordersRouter.post(
+  "/:id/payments",
+  validateParams(simulatePaymentParamsSchema),
+  validateBody(simulatePaymentSchema),
+  simulatePaymentHandler,
+);
