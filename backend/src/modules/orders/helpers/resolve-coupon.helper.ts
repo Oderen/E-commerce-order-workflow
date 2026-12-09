@@ -36,7 +36,7 @@ export function resolveCoupon(
 
     if (!cartHasMatchingCategory) {
       throw new UnprocessableEntityError(
-        `Coupon ${requestedCode} does not apply to any item in this cart (category: ${coupon.category})`,
+        `Coupon ${requestedCode} is only applied to ${coupon.category} category`,
       );
     }
   }

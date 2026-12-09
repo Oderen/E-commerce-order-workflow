@@ -24,8 +24,8 @@ export const orderRequestSchema = z
 
     items: z
       .array(orderItemSchema)
-      .min(1, `items must contain between 1 and ${MAX_CART_LINES} entries`)
-      .max(MAX_CART_LINES, `items must contain between 1 and ${MAX_CART_LINES} entries`),
+      .min(1, `There must be at least 1 product in the shopping cart`)
+      .max(MAX_CART_LINES, `Too many items in the shopping cart. Maximum limit: ${MAX_CART_LINES}`),
 
     couponCode: z.string().trim().min(1).max(64).optional().nullable(),
   })
