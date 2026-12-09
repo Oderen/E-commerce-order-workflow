@@ -42,7 +42,10 @@ export function OrdersPage() {
     <div>
       <h1 className="page-header">Orders</h1>
 
-      <div className="card" style={{ marginBottom: "1rem", display: "flex", gap: "1rem" }}>
+      <div
+        className="card"
+        style={{ marginBottom: "1rem", display: "flex", gap: "1rem", alignItems: "center" }}
+      >
         <label htmlFor="status-filter">Status</label>
         <select
           id="status-filter"
@@ -87,10 +90,10 @@ export function OrdersPage() {
             <Link to={`/orders/${order.id}`}>
               <span className="order-list__id">Order #{order.id}</span>
               <span className="status-badge">
-                {orderStatusLabels[order.status] ?? order.status}
+                Order: {orderStatusLabels[order.status] ?? order.status}
               </span>
               <span className="status-badge">
-                {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+                Payment: {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
               </span>
               <span>Total: {formatMoney(order.totalPayableMinor, order.currency)}</span>
               <span>Items: {order.itemCount}</span>

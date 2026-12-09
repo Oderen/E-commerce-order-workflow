@@ -35,17 +35,17 @@ export function OrderDetailPage() {
       {order && (
         <>
           <p>
-            Status:{" "}
+            Order status:{" "}
             <span className="status-badge">{orderStatusLabels[order.status] ?? order.status}</span>
           </p>
-          <p>
+          <p style={{ marginTop: "0.5rem" }}>
             Payment status:{" "}
             <span className="status-badge">
               {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
             </span>
           </p>
 
-          <table>
+          <table style={{ marginTop: "1rem" }}>
             <thead>
               <tr>
                 <th>Item</th>
@@ -70,13 +70,13 @@ export function OrderDetailPage() {
             </tbody>
           </table>
 
-          <p>
+          <p style={{ marginTop: "1rem" }}>
             {order.appliedCoupon
               ? `Coupon ${order.appliedCoupon.code} - ${order.appliedCoupon.discountPercentage}% off`
               : "No coupon applied"}
           </p>
 
-          <p>VAT rate: {formatVatRate(order.vatRateBps)}</p>
+          <p style={{ marginTop: "0.5rem" }}>VAT rate: {formatVatRate(order.vatRateBps)}</p>
 
           <dl className="totals">
             <dt>Subtotal</dt>

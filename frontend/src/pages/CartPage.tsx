@@ -97,16 +97,21 @@ export function CartPage() {
         })}
       </ul>
 
-      <div className="card" style={{ marginTop: "1rem" }}>
+      <div
+        className="card"
+        style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}
+      >
         <label htmlFor="coupon">Coupon code</label>
-        <input
-          id="coupon"
-          value={couponInput}
-          onChange={(event) => setCouponInput(event.target.value)}
-        />
-        <button type="button" disabled={isPending} onClick={handleApplyCoupon}>
-          {customer ? "Apply" : "Save code"}
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <input
+            id="coupon"
+            value={couponInput}
+            onChange={(event) => setCouponInput(event.target.value)}
+          />
+          <button type="button" disabled={isPending} onClick={handleApplyCoupon}>
+            {customer ? "Apply" : "Save code"}
+          </button>
+        </div>
         {!customer && <p>We&apos;ll check this code at checkout.</p>}
         {data && (
           <p className="notice-success">

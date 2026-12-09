@@ -108,7 +108,7 @@ export function CheckoutReviewPage() {
 
       {quote && unavailableLines.length === 0 && !countryBlocked && (
         <>
-          <table>
+          <table style={{ marginTop: "1rem" }}>
             <thead>
               <tr>
                 <th>Item</th>
@@ -133,13 +133,13 @@ export function CheckoutReviewPage() {
             </tbody>
           </table>
 
-          <p>
+          <p style={{ marginTop: "1rem" }}>
             {quote.appliedCoupon
               ? `Coupon ${quote.appliedCoupon.code} - ${quote.appliedCoupon.discountPercentage}% off`
               : "No coupon applied"}
           </p>
 
-          <p>VAT rate: {formatVatRate(quote.vatRateBps)}</p>
+          <p style={{ marginTop: "0.5rem" }}>VAT rate: {formatVatRate(quote.vatRateBps)}</p>
 
           <dl className="totals">
             <dt>Subtotal</dt>
