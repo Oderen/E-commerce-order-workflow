@@ -171,7 +171,11 @@ export class OrdersService {
       throw new EntityNotFoundError(`Customer with email ${input.email} not found`);
     }
 
-    assertSupportedDeliveryCountry(customer.deliveryCountry);
+    // Unsupported-country customers may still price a cart (/quote); the error only surfaces
+    // when they actually attempt to check out (createOrder, i.e. lock: true).
+    if (lock) {
+      assertSupportedDeliveryCountry(customer.deliveryCountry);
+    }
 
     const productIds = input.items.map((item) => item.productId);
 
