@@ -4,14 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Status
 
-This repository is in its initial state for the assessment described in `task.md`. Read `task.md` first — it is the full spec (business requirements, constraints, and deliverables) for building an **Orders module** on top of an existing (not-yet-implemented) e-commerce project with customer and product management.
+This repository is the implementation of the assessment described in `task.md` — the full spec (business
+requirements, constraints, and deliverables) for building an **Orders module** on top of an existing
+e-commerce project with customer and product management.
 
-- `backend/` is currently empty — no framework, structure, or conventions have been chosen yet.
-- `frontend/` is an unmodified Vite + React + TypeScript scaffold (see below) — no app-specific code exists yet.
-
-When starting implementation, make the technology/architecture decisions required by `task.md` §2 and §5
-(backend framework, database, queue/background-job simulation, etc.), and briefly document them per
-`task.md` §8.4 rather than treating them as pre-decided.
+- `backend/` implements order **creation and pricing** (`task.md` §7.1): browsing products, creating an
+  order against a customer email, applying a discount coupon, VAT, and a priced order review — on
+  Express 5 + TypeORM + PostgreSQL. Payments, the 10-minute expiry job, confirmation emails, and refunds
+  (`task.md` §7.2–§7.4) are **not implemented yet**.
+- `frontend/` is still an unmodified Vite + React + TypeScript scaffold — no app-specific code exists yet.
+- Design/architecture decisions for the implemented slice are written up in
+  `docs/order-creation-design.md` (produced by the `architector` subagent); the original delivery plan is
+  in `.claude/plan/order-creation-plan.md`. Read these before extending the Orders module so new work
+  matches existing decisions (e.g. money-as-integer-minor-units, server-side price resolution, snapshot
+  columns on `Order`/`OrderItem`) instead of re-deciding them.
 
 ## File Access
 
@@ -25,11 +31,84 @@ what actually covers the remaining spellings — see `## Hooks` below.
 
 ## Repository Layout
 
-- `backend/` — Node.js + TypeScript backend (to be implemented). No build/test tooling exists yet.
-- `frontend/` — React + TypeScript app, scaffolded with Vite.
+- `backend/` — Express 5 + TypeScript + TypeORM/PostgreSQL. See `## Backend` below.
+- `frontend/` — React + TypeScript app, scaffolded with Vite; no Orders UI yet.
 - `task.md` — the assessment brief; authoritative source for business requirements and deliverables.
+- `docs/order-creation-design.md` — architecture/design doc for the order-creation slice.
+- `.claude/plan/order-creation-plan.md` — the delivery plan this slice was implemented against.
+- `docker-compose.yml` — local PostgreSQL 17 (`e_commerce` DB) plus a `server` service building
+  `backend/Dockerfile` (dev target runs `npm run debug`, i.e. `tsx watch --inspect`); mounts `./backend`
+  into the container and exposes `3000` (app) and `9229` (debugger).
 - `claude.Dockerfile`, `init-firewall.sh` — devcontainer image and network-egress allowlist for this sandbox
   (GitHub + npm registries by default); not part of the application.
+
+## Backend
+
+Commands (run from `backend/`):
+
+- `npm run dev` — `tsx watch src/index.ts`.
+- `npm run debug` — same, with `--inspect=0.0.0.0:9229` (used by `docker-compose.yml`).
+- `npm run build` / `npm start` — `tsc -b` then `node dist/index.js`.
+- `npm run typecheck` — `tsc --noEmit`.
+- `npm run lint` — oxlint.
+- `npm run format` / `npm run format:check` — Prettier write / check.
+- `npm test` / `npm run test:watch` — Vitest (unit tests only; no DB needed — see `vitest.config.ts`, which
+  injects `PORT`/`LOG_LEVEL`/`NODE_ENV` so importing `src/common/config/env.ts` doesn't need a real `.env`).
+  Run a single file with `npx vitest run path/to/file.test.ts`.
+- `npm run migration:generate` / `migration:create` / `migration:run` / `migration:revert` — TypeORM CLI
+  (`typeorm-ts-node-esm`) against `src/database/data-source.ts`. `synchronize` is disabled; all schema
+  changes go through migrations in `src/database/migrations/`.
+- `npm run seed` — runs `src/database/seeds/run-seed.ts` against `seed-data.ts` fixtures (existing
+  customer/product data from `task.md` §6).
+
+### Architecture
+
+Layering, per module, under `src/modules/<feature>/`:
+
+```
+<feature>.routes.ts       Express Router — path + validator chain + handler wiring only
+<feature>.controller.ts   parses req → calls service → maps result → sends response
+<feature>.service.ts      business logic, orchestrates repositories
+<feature>.repository.ts   TypeORM queries, nothing else
+<feature>.mapper.ts        entity/domain → response DTO
+<feature>.validators.ts    express-validator chains
+<feature>.types.ts         service-level DTOs (where present)
+```
+
+Cross-cutting code lives under `src/common/` (`config`, `errors`, `middlewares`, `types`) and
+`src/database/` (`entities`, `migrations`, `seeds`, `data-source.ts`) — not per-module.
+
+Current modules: `src/modules/products/` (read-only catalog) and `src/modules/orders/` (quote + create +
+list + get-by-id). `src/modules/orders/pricing/` is a **pure** sub-package (no Express, no TypeORM, no
+logger — `money.ts`, `vat-rates.ts`, `order-pricing.ts`) so VAT/discount/rounding rules are unit-testable
+in isolation; `coupon-eligibility.ts` is similarly pure. `/quote` and `POST /orders` share this same
+pricing code path so a reviewed order can never price differently than the order actually created.
+
+Request flow: `src/index.ts` → `src/server.ts` (initializes `AppDataSource`, starts the HTTP server, wires
+graceful shutdown on `SIGTERM`/`SIGINT` and crash handlers) → `src/app.ts` (`createApp()`: JSON body
+parsing, request-logger middleware, `/health` and `/metrics` endpoints, mounts `src/routes/index.ts` at
+`/api`, then 404 and error-handler middleware last).
+
+Errors: all domain errors extend `src/common/errors/custom-error.ts` (`CustomError` — carries a status
+code and `serializeErrors(): {message, field?}[]`), one file per error type, no barrel/index — follow that
+convention for new error types. `validate.middleware.ts` turns `express-validator` failures into
+`RequestValidationError`. `error-handler.middleware.ts` (mounted last in `app.ts`) is the single place that
+turns any `CustomError` into a response.
+
+Config/observability: `src/common/config/env.ts` validates all env vars eagerly via Zod at import time and
+`process.exit(1)`s on failure — add new env vars there, not via ad-hoc `process.env` reads. `logger.ts`
+(winston, JSON) and `metrics.ts` (`prom-client`, scraped at `/metrics`) are the only logging/metrics
+entry points.
+
+Money/pricing conventions (see `docs/order-creation-design.md` §0 for the full rationale): all amounts are
+integer minor units; VAT rates are stored as basis points and snapshotted onto the order at creation time;
+`Order`/`OrderItem` snapshot customer/product fields (currency, delivery country, unit price, coupon
+details) that could change after the fact, rather than joining live for history; PKs are app-generated
+UUIDs (`node:crypto.randomUUID()`) to avoid depending on Postgres `uuid-ossp`/`pgcrypto` extensions.
+
+`tsconfig.json` has `emitDecoratorMetadata: false` deliberately (see inline comment) — TypeORM entities
+must keep every `@Column()`/relation decorator's type fully explicit; don't rely on implicit
+`design:type` metadata.
 
 ## Frontend
 
@@ -59,17 +138,13 @@ Notes:
 
 ## Code Writing Rules
 
-`.claude/rules/` holds the repo's code-writing standards, each scoped by a `paths:` frontmatter glob:
-
-- `.claude/rules/backend.md` — Express.js + TypeScript standards (layering, validation, error handling, operational hygiene). Applies to `backend/**/*.ts`.
-- `.claude/rules/react.md` — React standards (component/props style, state & data fetching, hooks, component size, styling). Applies to `frontend/**/*.{ts,tsx}`.
-- `.claude/rules/orchestration.md` — the subagent pipeline (see below).
-
-**Follow these rules.** When writing or editing a file that a rule's `paths:` glob matches, read that rule
-file and conform to it; it takes precedence over general conventions and over your defaults. If a rule
-conflicts with an explicit user instruction, the user wins — say which rule you're departing from.
-Subagents don't inherit `CLAUDE.md`, so when delegating backend or frontend work, point the subagent at the
-relevant rule file in its prompt.
+`.claude/rules/` holds the repo's code-writing standards, each scoped by a `paths:` frontmatter glob.
+Currently only `.claude/rules/orchestration.md` (the subagent pipeline, see below) exists — no
+backend- or frontend-specific rule files have been added yet. If one is added later, read it before
+touching files its `paths:` glob matches; it takes precedence over general conventions and over your
+defaults. If a rule conflicts with an explicit user instruction, the user wins — say which rule you're
+departing from. Subagents don't inherit `CLAUDE.md`, so when delegating backend or frontend work, restate
+the relevant conventions (from this file and/or `docs/order-creation-design.md`) in the subagent's prompt.
 
 ## Subagent Pipeline
 
@@ -90,12 +165,6 @@ Configured in `.claude/settings.json`, scripts in `.claude/hooks/`. Review or di
   run via `npx --no-install`, so a workspace without local `prettier`/`oxlint` is skipped rather than
   triggering a network fetch.
 - `guard-changelog.sh` (`Stop`) — blocks ending a turn that changed source files without touching
-  `CHANGELOG.md`. Dormant until the repo has its first commit (no commit = no baseline to diff against).
+  `CHANGELOG.md`.
 - `UserPromptSubmit` — appends each prompt to `tmp/ai-usage-log.md` (gitignored) for the `task.md` §8.7
   deliverable.
-
-## Backend
-
-Not yet scaffolded. `task.md` §2 leaves framework and database choice open; §5 expects the design to account for
-multi-instance deployment, background/async work (e.g. the 10-minute order-expiry rule in §7.2, confirmation
-emails in §7.3), and concurrent customers, even though it only needs to run locally for this assessment.
