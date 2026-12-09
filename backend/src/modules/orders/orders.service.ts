@@ -15,6 +15,7 @@ import { Product } from "../../database/entities/product.entity.js";
 import { customerComplexQueryRepository } from "../customers/customers.repository.js";
 import { priceForCurrency } from "../products/helpers/price-for-currency.helper.js";
 import { resolveCoupon } from "./helpers/resolve-coupon.helper.js";
+import { assertSupportedDeliveryCountry } from "./helpers/supported-delivery-countries.js";
 import { formatToOrderDto } from "./helpers/to-order-dto.helper.js";
 import { formatToOrderQuoteDto } from "./helpers/to-order-quote-dto.helper.js";
 import { formatToOrderSummaryDto } from "./helpers/to-order-summary-dto.helper.js";
@@ -169,6 +170,8 @@ export class OrdersService {
     if (!customer) {
       throw new EntityNotFoundError(`Customer with email ${input.email} not found`);
     }
+
+    assertSupportedDeliveryCountry(customer.deliveryCountry);
 
     const productIds = input.items.map((item) => item.productId);
 

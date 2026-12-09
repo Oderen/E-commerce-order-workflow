@@ -1,6 +1,7 @@
 export enum DeliveryCountry {
   GB = "GB",
   IE = "IE",
+  FR = "FR",
 }
 
 export enum OrderCurrency {

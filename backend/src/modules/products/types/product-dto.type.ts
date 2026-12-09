@@ -9,7 +9,7 @@ export interface ProductDto {
   inStock: number;
   allowSellingWhenOutOfStock: boolean;
   priceList: { gbpMinor: number | null; eurMinor: number | null };
-  pricing?: { currency: OrderCurrency; unitPriceNetMinor: number | null };
-  purchasable?: boolean;
-  unpurchasableReason?: "no_price_in_currency" | "out_of_stock" | null;
+  pricing: { currency: OrderCurrency; unitPriceNetMinor: number | null };
+  purchasable: boolean;
+  unpurchasableReason: "no_price_in_currency" | "out_of_stock" | null;
 }

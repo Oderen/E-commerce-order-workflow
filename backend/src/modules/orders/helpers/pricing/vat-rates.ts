@@ -1,7 +1,7 @@
 import { UnprocessableEntityError } from "../../../../common/errors/unprocessable-entity-error.js";
 import { DeliveryCountry } from "../../../../common/types/enums.js";
 
-export const VAT_RATE_BPS: Readonly<Record<DeliveryCountry, number>> = {
+export const VAT_RATE_BPS: Readonly<Partial<Record<DeliveryCountry, number>>> = {
   [DeliveryCountry.GB]: 2000,
   [DeliveryCountry.IE]: 2300,
 };

@@ -41,18 +41,12 @@ export const customers: CustomerFixture[] = [
     deliveryCountry: DeliveryCountry.IE,
     orderCurrency: OrderCurrency.EUR,
   },
+  // Exercises UnsupportedDeliveryCountryError — order creation must be blocked for this customer.
   {
-    id: "cust-gb-2",
-    name: "Chloe GB",
-    email: "chloe@example.com",
-    deliveryCountry: DeliveryCountry.GB,
-    orderCurrency: OrderCurrency.GBP,
-  },
-  {
-    id: "cust-gb-3",
-    name: "Diego GB/EUR",
-    email: "diego@example.com",
-    deliveryCountry: DeliveryCountry.GB,
+    id: "cust-fr-1",
+    name: "Élodie FR",
+    email: "elodie@example.com",
+    deliveryCountry: DeliveryCountry.FR,
     orderCurrency: OrderCurrency.EUR,
   },
 ];
