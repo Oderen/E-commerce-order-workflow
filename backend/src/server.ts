@@ -14,7 +14,7 @@ export async function startServer(): Promise<void> {
 
   const app = createApp();
   const server: Server = app.listen(ENV_VARS.app.port, () => {
-    logger.info(`backend listening on http://localhost:${ENV_VARS.app.port}`);
+    logger.info(`Server is listening on http://localhost:${ENV_VARS.app.port}`);
   });
 
   let isShuttingDown = false;
