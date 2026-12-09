@@ -17,8 +17,6 @@ node_modules/
 .env.*
 !.env.example
 
-tmp
-
 # Claude Code personal overrides
 .claude/settings.local.json
 
@@ -26,3 +24,6 @@ tmp
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+tmp
+dist
