@@ -71,7 +71,7 @@ Layering, per module, under `src/modules/<feature>/`:
 <feature>.service.ts      business logic, orchestrates repositories
 <feature>.repository.ts   TypeORM queries, nothing else
 <feature>.mapper.ts        entity/domain → response DTO
-<feature>.validators.ts    express-validator chains
+<feature>.validators.ts    Zod schemas
 <feature>.types.ts         service-level DTOs (where present)
 ```
 
@@ -91,9 +91,10 @@ parsing, request-logger middleware, `/health` and `/metrics` endpoints, mounts `
 
 Errors: all domain errors extend `src/common/errors/custom-error.ts` (`CustomError` — carries a status
 code and `serializeErrors(): {message, field?}[]`), one file per error type, no barrel/index — follow that
-convention for new error types. `validate.middleware.ts` turns `express-validator` failures into
-`RequestValidationError`. `error-handler.middleware.ts` (mounted last in `app.ts`) is the single place that
-turns any `CustomError` into a response.
+convention for new error types. `validate.middleware.ts` exports `validateBody`/`validateQuery`/
+`validateParams`, each turning a Zod schema's `safeParse` failure into a `RequestValidationError`.
+`error-handler.middleware.ts` (mounted last in `app.ts`) is the single place that turns any `CustomError`
+into a response.
 
 Config/observability: `src/common/config/env.ts` validates all env vars eagerly via Zod at import time and
 `process.exit(1)`s on failure — add new env vars there, not via ad-hoc `process.env` reads. `logger.ts`

@@ -1,10 +1,11 @@
-import type { ValidationError } from "express-validator";
 import { CustomError } from "./custom-error.js";
+
+import type { RequestValidationIssue } from "../types/request-validation-issue.interface.js";
 
 export class RequestValidationError extends CustomError {
   statusCode = 400;
 
-  constructor(public errors: ValidationError[]) {
+  constructor(public errors: RequestValidationIssue[]) {
     super("Invalid arguments");
 
     // This insures that typescript will interpret the class type properly
@@ -12,12 +13,6 @@ export class RequestValidationError extends CustomError {
   }
 
   public serializeErrors() {
-    return this.errors.map((error) => {
-      if (error.type === "field") {
-        return { message: error.msg, field: error.path };
-      }
-
-      return { message: error.msg };
-    });
+    return this.errors;
   }
 }
