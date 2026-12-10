@@ -28,9 +28,15 @@ const envSchema = z.object({
     paymentTtlMinutes: z.coerce.number().int().min(1),
     expirySweepIntervalMs: z.coerce.number().int().min(1000),
     expirySweepBatchSize: z.coerce.number().int().min(1).max(500),
-    // Precomputed below (not z.coerce.boolean()): Boolean("false") === true, which would make a
-    // coerced boolean schema silently ignore an explicit "false" in the env file.
-    expirySweepEnabled: z.boolean().default(true),
+    expirySweepEnabled: z.boolean(),
+  }),
+  email: z.object({
+    sendIntervalMs: z.coerce.number().int().min(1000),
+    sendBatchSize: z.coerce.number().int().min(1).max(500),
+    outboxMaxAttempts: z.coerce.number().int().min(1).max(10),
+    outboxRetryBaseDelayMs: z.coerce.number().int().min(100),
+    simulatedFailureRate: z.coerce.number().min(0).max(1),
+    sendEnabled: z.boolean(),
   }),
   nodeEnv: z.enum(["development", "production"]),
 });
@@ -56,6 +62,14 @@ function loadEnv() {
       expirySweepIntervalMs: Number(process.env.ORDER_EXPIRY_SWEEP_INTERVAL_MS),
       expirySweepBatchSize: Number(process.env.ORDER_EXPIRY_SWEEP_BATCH_SIZE),
       expirySweepEnabled: process.env.ORDER_EXPIRY_SWEEP_ENABLED === "true",
+    },
+    email: {
+      sendIntervalMs: Number(process.env.EMAIL_SEND_INTERVAL_MS),
+      sendBatchSize: Number(process.env.EMAIL_SEND_BATCH_SIZE),
+      outboxMaxAttempts: Number(process.env.EMAIL_OUTBOX_MAX_ATTEMPTS),
+      outboxRetryBaseDelayMs: Number(process.env.EMAIL_OUTBOX_RETRY_BASE_DELAY_MS),
+      simulatedFailureRate: Number(process.env.EMAIL_SIMULATED_FAILURE_RATE),
+      sendEnabled: process.env.EMAIL_SEND_ENABLED === "true",
     },
     nodeEnv: process.env.NODE_ENV,
   });

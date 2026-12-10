@@ -33,3 +33,13 @@ export enum PaymentOutcome {
   SUCCESS = "success",
   FAILURE = "failure",
 }
+
+export enum EmailNotificationType {
+  ORDER_CONFIRMATION = "order_confirmation",
+}
+
+export enum EmailNotificationStatus {
+  PENDING = "pending",
+  SENT = "sent",
+  FAILED = "failed",
+}

@@ -45,3 +45,31 @@ export const orderExpirySweepDurationSeconds = new Histogram({
   buckets: [0.01, 0.05, 0.1, 0.3, 0.5, 1, 3, 5],
   registers: [metricsRegistry],
 });
+
+export const emailNotificationsEnqueuedTotal = new Counter({
+  name: "email_notifications_enqueued_total",
+  help: "Total number of email notifications enqueued",
+  labelNames: ["type"],
+  registers: [metricsRegistry],
+});
+
+export const emailSendAttemptsTotal = new Counter({
+  name: "email_send_attempts_total",
+  help: "Total number of email send attempts, by outcome",
+  labelNames: ["type", "result"],
+  registers: [metricsRegistry],
+});
+
+export const emailSendRunsTotal = new Counter({
+  name: "email_send_runs_total",
+  help: "Total number of send-pending-emails job runs",
+  labelNames: ["result"],
+  registers: [metricsRegistry],
+});
+
+export const emailSendDurationSeconds = new Histogram({
+  name: "email_send_duration_seconds",
+  help: "Duration of send-pending-emails job runs in seconds",
+  buckets: [0.01, 0.05, 0.1, 0.3, 0.5, 1, 3, 5],
+  registers: [metricsRegistry],
+});

@@ -7,7 +7,7 @@ export function isOrderPayable(status: OrderStatus, paymentStatus: PaymentStatus
   );
 }
 
-export function nextStatesForOutcome(outcome: PaymentOutcome): {
+export function getPaymentStatuseBasedOnOutcome(outcome: PaymentOutcome): {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
 } {

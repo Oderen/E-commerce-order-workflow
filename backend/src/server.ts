@@ -8,12 +8,14 @@ import { registerGracefulShutdown } from "./common/utils/graceful-shutdown.js";
 import { scheduler } from "./modules/scheduler/scheduler.service.js";
 import { AppDataSource } from "./database/data-source.js";
 import { registerExpireOrdersJob } from "./modules/orders/jobs/expire-orders.job.js";
+import { registerSendPendingEmailsJob } from "./modules/notifications/jobs/send-pending-emails.job.js";
 
 export async function startServer(): Promise<void> {
   await AppDataSource.initialize();
   logger.info("Database connection initialised");
 
   registerExpireOrdersJob();
+  registerSendPendingEmailsJob();
   scheduler.start();
 
   const app = createApp();

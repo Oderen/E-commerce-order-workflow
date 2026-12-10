@@ -21,10 +21,11 @@ import { Order } from "../../database/entities/order.entity.js";
 import { OrderItem } from "../../database/entities/order-item.entity.js";
 import { Product } from "../../database/entities/product.entity.js";
 import { customerComplexQueryRepository } from "../customers/customers.repository.js";
+import { emailNotificationService } from "../notifications/notifications.service.js";
 import { priceForCurrency } from "../products/helpers/price-for-currency.helper.js";
 import { orderExpiryService } from "./order-expiry.service.js";
 import { computePaymentExpiresAt, isPaymentWindowExpired } from "./helpers/payment-expiry.js";
-import { isOrderPayable, nextStatesForOutcome } from "./helpers/payment-transitions.js";
+import { isOrderPayable, getPaymentStatuseBasedOnOutcome } from "./helpers/payment-transitions.js";
 import { resolveCoupon } from "./helpers/resolve-coupon.helper.js";
 import { assertSupportedDeliveryCountry } from "./helpers/supported-delivery-countries.js";
 import { formatToOrderDto } from "./helpers/to-order-dto.helper.js";
@@ -161,24 +162,40 @@ export class OrdersService {
         throw new OrderNotPayableError(order.id, order.status, order.paymentStatus);
       }
 
-      const { status, paymentStatus } = nextStatesForOutcome(outcome);
+      const { status, paymentStatus } = getPaymentStatuseBasedOnOutcome(outcome);
       order.status = status;
       order.paymentStatus = paymentStatus;
 
       await manager.save(order);
 
-      return order;
+      let notificationEnqueued = false;
+
+      if (paymentStatus === PaymentStatus.PAID) {
+        const items = await manager.getRepository(OrderItem).find({ where: { orderId: order.id } });
+        const orderDto = formatToOrderDto({ ...order, items });
+
+        await emailNotificationService.enqueueOrderConfirmation(manager, {
+          order,
+          recipientEmail: order.customerEmail,
+          payload: orderDto,
+        });
+
+        notificationEnqueued = true;
+      }
+
+      return { order, notificationEnqueued };
     });
 
     orderPaymentAttemptsTotal.inc({ outcome });
 
     logger.info({
       requestType: "order-payment-simulated",
-      orderId: result.id,
+      orderId: result.order.id,
       outcome,
-      status: result.status,
-      paymentStatus: result.paymentStatus,
-      totalPayableMinor: result.totalPayableMinor,
+      status: result.order.status,
+      paymentStatus: result.order.paymentStatus,
+      totalPayableMinor: result.order.totalPayableMinor,
+      notificationEnqueued: result.notificationEnqueued,
     });
 
     return this.loadOrderDto(orderId);
