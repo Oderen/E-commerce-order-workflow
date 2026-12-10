@@ -31,10 +31,10 @@ export class Scheduler {
   start(): void {
     for (const job of this.jobs.values()) {
       if (job.runOnStart) {
-        void this.runTick(job);
+        void this.processJob(job);
       }
 
-      job.timer = setInterval(() => void this.runTick(job), job.intervalMs);
+      job.timer = setInterval(() => void this.processJob(job), job.intervalMs);
       job.timer.unref();
 
       logger.info({
@@ -54,7 +54,7 @@ export class Scheduler {
     }
   }
 
-  private async runTick(job: RegisteredJob): Promise<void> {
+  private async processJob(job: RegisteredJob): Promise<void> {
     if (job.running) {
       logger.warn({ requestType: "scheduler-job-overlap", job: job.name });
       return;
