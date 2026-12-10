@@ -4,16 +4,31 @@ import type { EntityManager } from "typeorm";
 import { emailNotificationsEnqueuedTotal } from "../../common/config/metrics.js";
 import { EmailNotificationType } from "../../common/types/enums.js";
 import { EmailNotification } from "../../database/entities/email-notification.entity.js";
-import type { EnqueueOrderConfirmationInput } from "./types/enqueue-order-confirmation-input.type.js";
+import type { EnqueueEmailNotificationInput } from "./types/enqueue-email-notification-input.type.js";
 
 export class EmailNotificationService {
   async enqueueOrderConfirmation(
     manager: EntityManager,
-    input: EnqueueOrderConfirmationInput,
+    input: EnqueueEmailNotificationInput,
+  ): Promise<EmailNotification> {
+    return this.enqueue(manager, EmailNotificationType.ORDER_CONFIRMATION, input);
+  }
+
+  async enqueueOrderRefundNotification(
+    manager: EntityManager,
+    input: EnqueueEmailNotificationInput,
+  ): Promise<EmailNotification> {
+    return this.enqueue(manager, EmailNotificationType.ORDER_REFUND, input);
+  }
+
+  private async enqueue(
+    manager: EntityManager,
+    type: EmailNotificationType,
+    input: EnqueueEmailNotificationInput,
   ): Promise<EmailNotification> {
     const notification = new EmailNotification();
     notification.id = randomUUID();
-    notification.type = EmailNotificationType.ORDER_CONFIRMATION;
+    notification.type = type;
     notification.order = input.order;
     notification.orderId = input.order.id;
     notification.recipientEmail = input.recipientEmail;
@@ -22,7 +37,7 @@ export class EmailNotificationService {
 
     const savedNotification = await manager.save(notification);
 
-    emailNotificationsEnqueuedTotal.inc({ type: EmailNotificationType.ORDER_CONFIRMATION });
+    emailNotificationsEnqueuedTotal.inc({ type });
 
     return savedNotification;
   }

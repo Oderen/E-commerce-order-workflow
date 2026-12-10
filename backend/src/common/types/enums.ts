@@ -36,6 +36,7 @@ export enum PaymentOutcome {
 
 export enum EmailNotificationType {
   ORDER_CONFIRMATION = "order_confirmation",
+  ORDER_REFUND = "order_refund",
 }
 
 export enum EmailNotificationStatus {

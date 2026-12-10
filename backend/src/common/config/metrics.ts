@@ -26,6 +26,12 @@ export const orderPaymentAttemptsTotal = new Counter({
   registers: [metricsRegistry],
 });
 
+export const orderRefundsTotal = new Counter({
+  name: "order_refunds_total",
+  help: "Total number of simulated order refunds",
+  registers: [metricsRegistry],
+});
+
 export const ordersExpiredTotal = new Counter({
   name: "orders_expired_total",
   help: "Total number of orders auto-expired for an unpaid order",

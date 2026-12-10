@@ -96,6 +96,9 @@ export class Order {
   @Column({ type: "timestamptz" })
   paymentExpiresAt!: Date;
 
+  @Column({ type: "timestamptz", nullable: true })
+  refundedAt!: Date | null;
+
   @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;
 

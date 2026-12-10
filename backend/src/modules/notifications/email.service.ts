@@ -7,7 +7,7 @@ import { EmailNotification } from "../../database/entities/email-notification.en
 import type { OrderDto } from "../orders/types/order-dto.type.js";
 import { emailTransport } from "./email-transport.js";
 import { computeNextAttemptAt, isMaxAttemptReach } from "./helpers/retry-backoff.js";
-import { renderOrderConfirmationEmail } from "./helpers/render-order-confirmation-email.js";
+import { renderEmail } from "./helpers/render-email.js";
 import { emailNotificationComplexQueryRepository } from "./notifications.repository.js";
 import type { SendPendingEmailsResult } from "./types/send-pending-emails-result.type.js";
 
@@ -89,7 +89,8 @@ export class EmailService {
 
     try {
       await emailTransport.send(
-        renderOrderConfirmationEmail({
+        renderEmail({
+          type: claimedNotification.type,
           recipientEmail: claimedNotification.recipientEmail,
           payload: claimedNotification.payload as OrderDto,
         }),

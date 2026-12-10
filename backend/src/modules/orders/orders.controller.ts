@@ -48,6 +48,14 @@ export async function simulatePaymentHandler(req: Request, res: Response): Promi
   res.status(200).send({ data: result });
 }
 
+export async function requestRefundHandler(_req: Request, res: Response): Promise<void> {
+  const params = res.locals.params as { id: string };
+
+  const result = await ordersService.requestRefund({ orderId: params.id });
+
+  res.status(200).send({ data: result });
+}
+
 export async function listOrdersHandler(_req: Request, res: Response): Promise<void> {
   const query = res.locals.query as ListOrdersQuery;
   const { email, status, paymentStatus } = query;

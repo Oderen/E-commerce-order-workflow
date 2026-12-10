@@ -24,3 +24,14 @@ export function expiredStates(): {
 } {
   return { status: OrderStatus.EXPIRED, paymentStatus: PaymentStatus.EXPIRED };
 }
+
+export function isOrderRefundable(status: OrderStatus, paymentStatus: PaymentStatus): boolean {
+  return status === OrderStatus.CONFIRMED && paymentStatus === PaymentStatus.PAID;
+}
+
+export function getRefundStates(): {
+  status: OrderStatus.CONFIRMED;
+  paymentStatus: PaymentStatus.REFUNDED;
+} {
+  return { status: OrderStatus.CONFIRMED, paymentStatus: PaymentStatus.REFUNDED };
+}

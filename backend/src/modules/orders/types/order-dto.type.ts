@@ -5,6 +5,7 @@ export interface OrderDto extends OrderQuoteDto {
   status: string;
   paymentStatus: string;
   paymentExpiresAt: Date;
+  refundedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }

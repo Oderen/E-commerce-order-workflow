@@ -91,3 +91,9 @@ export const simulatePaymentSchema = z
   .strict();
 
 export type SimulatePaymentBody = z.infer<typeof simulatePaymentSchema>;
+
+export const refundOrderParamsSchema = z.object({
+  id: z.string().uuid("id must be a valid UUID"),
+});
+
+export const refundOrderSchema = z.object({}).strict().default({});

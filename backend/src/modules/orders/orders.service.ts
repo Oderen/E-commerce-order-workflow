@@ -5,9 +5,10 @@ import { AppDataSource } from "../../database/data-source.js";
 import { ConflictError } from "../../common/errors/conflict-error.js";
 import { EntityNotFoundError } from "../../common/errors/entity-not-found-error.js";
 import { OrderNotPayableError } from "../../common/errors/order-not-payable-error.js";
+import { OrderNotRefundableError } from "../../common/errors/order-not-refundable-error.js";
 import { UnprocessableEntityError } from "../../common/errors/unprocessable-entity-error.js";
 import { ENV_VARS } from "../../common/config/env.js";
-import { orderPaymentAttemptsTotal } from "../../common/config/metrics.js";
+import { orderPaymentAttemptsTotal, orderRefundsTotal } from "../../common/config/metrics.js";
 import { logger } from "../../common/config/logger.js";
 import {
   OrderCurrency,
@@ -25,7 +26,12 @@ import { emailNotificationService } from "../notifications/notifications.service
 import { priceForCurrency } from "../products/helpers/price-for-currency.helper.js";
 import { orderExpiryService } from "./order-expiry.service.js";
 import { computePaymentExpiresAt, isPaymentWindowExpired } from "./helpers/payment-expiry.js";
-import { isOrderPayable, getPaymentStatuseBasedOnOutcome } from "./helpers/payment-transitions.js";
+import {
+  isOrderPayable,
+  isOrderRefundable,
+  getPaymentStatuseBasedOnOutcome,
+  getRefundStates,
+} from "./helpers/payment-transitions.js";
 import { resolveCoupon } from "./helpers/resolve-coupon.helper.js";
 import { assertSupportedDeliveryCountry } from "./helpers/supported-delivery-countries.js";
 import { formatToOrderDto } from "./helpers/to-order-dto.helper.js";
@@ -196,6 +202,54 @@ export class OrdersService {
       paymentStatus: result.order.paymentStatus,
       totalPayableMinor: result.order.totalPayableMinor,
       notificationEnqueued: result.notificationEnqueued,
+    });
+
+    return this.loadOrderDto(orderId);
+  }
+
+  async requestRefund(input: { orderId: string }): Promise<OrderDto> {
+    const { orderId } = input;
+
+    const result = await AppDataSource.transaction(async (manager) => {
+      const order = await manager.getRepository(Order).findOne({
+        where: { id: orderId },
+        lock: { mode: "pessimistic_write" },
+      });
+
+      if (!order) {
+        throw new EntityNotFoundError(`Order ${orderId} not found`);
+      }
+
+      if (!isOrderRefundable(order.status, order.paymentStatus)) {
+        throw new OrderNotRefundableError(order.id, order.status, order.paymentStatus);
+      }
+
+      const { status, paymentStatus } = getRefundStates();
+      order.status = status;
+      order.paymentStatus = paymentStatus;
+      order.refundedAt = new Date();
+
+      await manager.save(order);
+
+      const items = await manager.getRepository(OrderItem).find({ where: { orderId: order.id } });
+      const orderDto = formatToOrderDto({ ...order, items });
+
+      await emailNotificationService.enqueueOrderRefundNotification(manager, {
+        order,
+        recipientEmail: order.customerEmail,
+        payload: orderDto,
+      });
+
+      return { order };
+    });
+
+    orderRefundsTotal.inc();
+
+    logger.info({
+      requestType: "order-refunded",
+      orderId: result.order.id,
+      customerId: result.order.customerId,
+      refundedAmountMinor: result.order.totalPayableMinor,
     });
 
     return this.loadOrderDto(orderId);

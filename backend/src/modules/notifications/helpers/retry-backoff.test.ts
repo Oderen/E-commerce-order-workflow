@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { computeNextAttemptAt, isAttemptBudgetExhausted } from "./retry-backoff.js";
+import { computeNextAttemptAt, isMaxAttemptReach } from "./retry-backoff.js";
 
 describe("computeNextAttemptAt", () => {
   it("schedules the first retry one base delay after now", () => {
@@ -18,16 +18,16 @@ describe("computeNextAttemptAt", () => {
   });
 });
 
-describe("isAttemptBudgetExhausted", () => {
+describe("isMaxAttemptReach", () => {
   it("returns false while the attempt count is below the max", () => {
-    expect(isAttemptBudgetExhausted(4, 5)).toBe(false);
+    expect(isMaxAttemptReach(4, 5)).toBe(false);
   });
 
   it("returns true exactly at the boundary (attemptCount === maxAttempts)", () => {
-    expect(isAttemptBudgetExhausted(5, 5)).toBe(true);
+    expect(isMaxAttemptReach(5, 5)).toBe(true);
   });
 
   it("returns true past the boundary", () => {
-    expect(isAttemptBudgetExhausted(6, 5)).toBe(true);
+    expect(isMaxAttemptReach(6, 5)).toBe(true);
   });
 });

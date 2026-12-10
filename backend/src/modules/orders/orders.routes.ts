@@ -10,6 +10,7 @@ import {
   getOrderByIdHandler,
   listOrdersHandler,
   quoteOrderHandler,
+  requestRefundHandler,
   simulatePaymentHandler,
 } from "./orders.controller.js";
 import {
@@ -17,6 +18,8 @@ import {
   getOrderByIdParamsSchema,
   listOrdersQuerySchema,
   quoteOrderSchema,
+  refundOrderParamsSchema,
+  refundOrderSchema,
   simulatePaymentParamsSchema,
   simulatePaymentSchema,
 } from "./orders.validators.js";
@@ -34,4 +37,11 @@ ordersRouter.post(
   validateParams(simulatePaymentParamsSchema),
   validateBody(simulatePaymentSchema),
   simulatePaymentHandler,
+);
+
+ordersRouter.post(
+  "/:id/refunds",
+  validateParams(refundOrderParamsSchema),
+  validateBody(refundOrderSchema),
+  requestRefundHandler,
 );
