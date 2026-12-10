@@ -17,6 +17,7 @@ export function formatToOrderDto(order: Order): OrderDto {
     id: order.id,
     status: order.status,
     paymentStatus: order.paymentStatus,
+    paymentExpiresAt: order.paymentExpiresAt,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     customer: { email: order.customerEmail, deliveryCountry: order.deliveryCountry },

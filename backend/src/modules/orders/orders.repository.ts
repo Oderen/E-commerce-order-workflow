@@ -1,3 +1,5 @@
+import type { EntityManager } from "typeorm";
+
 import { AppDataSource } from "../../database/data-source.js";
 import { Order } from "../../database/entities/order.entity.js";
 import { OrderItem } from "../../database/entities/order-item.entity.js";
@@ -57,6 +59,27 @@ export class OrderComplexQueryRepository {
     );
 
     return { orders: ordersWithCount, total };
+  }
+
+  /**
+   * Claims (via FOR UPDATE SKIP LOCKED) the id of the next order whose payment window has
+   * expired, locking it within the caller's own transaction so the sweep's own
+   * expireOrderWithinTransaction can safely load and mutate it next. Returns null once no due
+   * order remains. Raw SQL: SKIP LOCKED plus an enum IN-list isn't cleanly expressible via
+   * TypeORM's `.find()`/query builder lock API.
+   */
+  async claimNextDueOrderId(manager: EntityManager): Promise<string | null> {
+    const rows: { id: string }[] = await manager.query(
+      `SELECT id FROM orders
+       WHERE status = 'pending'::orders_status_enum
+         AND "paymentStatus" IN ('pending'::orders_paymentstatus_enum, 'failed'::orders_paymentstatus_enum)
+         AND "paymentExpiresAt" <= now()
+       ORDER BY "paymentExpiresAt" ASC
+       LIMIT 1
+       FOR UPDATE SKIP LOCKED`,
+    );
+
+    return rows[0]?.id ?? null;
   }
 }
 

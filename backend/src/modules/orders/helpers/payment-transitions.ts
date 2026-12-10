@@ -17,3 +17,10 @@ export function nextStatesForOutcome(outcome: PaymentOutcome): {
 
   return { status: OrderStatus.PENDING, paymentStatus: PaymentStatus.FAILED };
 }
+
+export function expiredStates(): {
+  status: OrderStatus.EXPIRED;
+  paymentStatus: PaymentStatus.EXPIRED;
+} {
+  return { status: OrderStatus.EXPIRED, paymentStatus: PaymentStatus.EXPIRED };
+}

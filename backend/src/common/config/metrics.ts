@@ -25,3 +25,23 @@ export const orderPaymentAttemptsTotal = new Counter({
   labelNames: ["outcome"],
   registers: [metricsRegistry],
 });
+
+export const ordersExpiredTotal = new Counter({
+  name: "orders_expired_total",
+  help: "Total number of orders auto-expired for an unpaid order",
+  registers: [metricsRegistry],
+});
+
+export const orderExpirySweepRunsTotal = new Counter({
+  name: "order_expiry_sweep_runs_total",
+  help: "Total number of order-expiry sweep job runs",
+  labelNames: ["result"],
+  registers: [metricsRegistry],
+});
+
+export const orderExpirySweepDurationSeconds = new Histogram({
+  name: "order_expiry_sweep_duration_seconds",
+  help: "Duration of order-expiry sweep job runs in seconds",
+  buckets: [0.01, 0.05, 0.1, 0.3, 0.5, 1, 3, 5],
+  registers: [metricsRegistry],
+});

@@ -6,6 +6,7 @@ export function formatToOrderSummaryDto(order: Order & { itemCount: number }): O
     id: order.id,
     status: order.status,
     paymentStatus: order.paymentStatus,
+    paymentExpiresAt: order.paymentExpiresAt,
     currency: order.currency,
     totalPayableMinor: order.totalPayableMinor,
     itemCount: order.itemCount,

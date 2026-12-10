@@ -90,6 +90,12 @@ export class Order {
   @OneToMany(() => OrderItem, (item) => item.order, { cascade: ["insert"], eager: false })
   items!: OrderItem[];
 
+  // Computed in the service from the app clock at creation time (createdAt-equivalent + TTL),
+  // not a DB default — keeps the TTL configurable without depending on Postgres's clock/interval
+  // arithmetic matching the app's.
+  @Column({ type: "timestamptz" })
+  paymentExpiresAt!: Date;
+
   @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;
 

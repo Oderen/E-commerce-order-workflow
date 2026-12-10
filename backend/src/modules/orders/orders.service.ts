@@ -6,6 +6,7 @@ import { ConflictError } from "../../common/errors/conflict-error.js";
 import { EntityNotFoundError } from "../../common/errors/entity-not-found-error.js";
 import { OrderNotPayableError } from "../../common/errors/order-not-payable-error.js";
 import { UnprocessableEntityError } from "../../common/errors/unprocessable-entity-error.js";
+import { ENV_VARS } from "../../common/config/env.js";
 import { orderPaymentAttemptsTotal } from "../../common/config/metrics.js";
 import { logger } from "../../common/config/logger.js";
 import {
@@ -21,6 +22,8 @@ import { OrderItem } from "../../database/entities/order-item.entity.js";
 import { Product } from "../../database/entities/product.entity.js";
 import { customerComplexQueryRepository } from "../customers/customers.repository.js";
 import { priceForCurrency } from "../products/helpers/price-for-currency.helper.js";
+import { orderExpiryService } from "./order-expiry.service.js";
+import { computePaymentExpiresAt, isPaymentWindowExpired } from "./helpers/payment-expiry.js";
 import { isOrderPayable, nextStatesForOutcome } from "./helpers/payment-transitions.js";
 import { resolveCoupon } from "./helpers/resolve-coupon.helper.js";
 import { assertSupportedDeliveryCountry } from "./helpers/supported-delivery-countries.js";
@@ -73,6 +76,10 @@ export class OrdersService {
       newOrder.vatRateBps = priced.vatRateBps;
       newOrder.status = OrderStatus.PENDING;
       newOrder.paymentStatus = PaymentStatus.PENDING;
+      newOrder.paymentExpiresAt = computePaymentExpiresAt(
+        new Date(),
+        ENV_VARS.orders.paymentTtlMinutes,
+      );
       newOrder.subtotalNetMinor = priced.subtotalNetMinor;
       newOrder.discountTotalMinor = priced.discountTotalMinor;
       newOrder.taxableNetMinor = priced.taxableNetMinor;
@@ -143,6 +150,11 @@ export class OrdersService {
 
       if (!order) {
         throw new EntityNotFoundError(`Order ${orderId} not found`);
+      }
+
+      if (isPaymentWindowExpired(new Date(), order.paymentExpiresAt)) {
+        await orderExpiryService.expireOrderWithinTransaction(manager, order);
+        throw new OrderNotPayableError(order.id, order.status, order.paymentStatus);
       }
 
       if (!isOrderPayable(order.status, order.paymentStatus)) {

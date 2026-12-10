@@ -24,6 +24,14 @@ const envSchema = z.object({
   logger: z.object({
     level: z.string(),
   }),
+  orders: z.object({
+    paymentTtlMinutes: z.coerce.number().int().min(1),
+    expirySweepIntervalMs: z.coerce.number().int().min(1000),
+    expirySweepBatchSize: z.coerce.number().int().min(1).max(500),
+    // Precomputed below (not z.coerce.boolean()): Boolean("false") === true, which would make a
+    // coerced boolean schema silently ignore an explicit "false" in the env file.
+    expirySweepEnabled: z.boolean().default(true),
+  }),
   nodeEnv: z.enum(["development", "production"]),
 });
 
@@ -43,13 +51,21 @@ function loadEnv() {
     logger: {
       level: process.env.LOG_LEVEL,
     },
+    orders: {
+      paymentTtlMinutes: Number(process.env.ORDER_PAYMENT_TTL_MINUTES),
+      expirySweepIntervalMs: Number(process.env.ORDER_EXPIRY_SWEEP_INTERVAL_MS),
+      expirySweepBatchSize: Number(process.env.ORDER_EXPIRY_SWEEP_BATCH_SIZE),
+      expirySweepEnabled: process.env.ORDER_EXPIRY_SWEEP_ENABLED === "true",
+    },
     nodeEnv: process.env.NODE_ENV,
   });
 
   if (!result.success) {
-    console.error("Invalid environment variables", {
-      issues: z.treeifyError(result.error),
-    });
+    console.error(
+      "Invalid environment variables",
+      JSON.stringify(z.treeifyError(result.error), null, 2),
+    );
+
     process.exit(1);
   }
 

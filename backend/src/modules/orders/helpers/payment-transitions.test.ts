@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { OrderStatus, PaymentOutcome, PaymentStatus } from "../../../common/types/enums.js";
-import { isOrderPayable, nextStatesForOutcome } from "./payment-transitions.js";
+import { expiredStates, isOrderPayable, nextStatesForOutcome } from "./payment-transitions.js";
 
 describe("isOrderPayable", () => {
   it("returns true for pending order with pending payment", () => {
@@ -35,6 +35,14 @@ describe("isOrderPayable", () => {
   it("returns false for expired order with pending payment", () => {
     expect(isOrderPayable(OrderStatus.EXPIRED, PaymentStatus.PENDING)).toBe(false);
   });
+
+  it("returns false for expired order with expired payment", () => {
+    expect(isOrderPayable(OrderStatus.EXPIRED, PaymentStatus.EXPIRED)).toBe(false);
+  });
+
+  it("returns true for pending order with failed payment", () => {
+    expect(isOrderPayable(OrderStatus.PENDING, PaymentStatus.FAILED)).toBe(true);
+  });
 });
 
 describe("nextStatesForOutcome", () => {
@@ -49,6 +57,15 @@ describe("nextStatesForOutcome", () => {
     expect(nextStatesForOutcome(PaymentOutcome.FAILURE)).toEqual({
       status: OrderStatus.PENDING,
       paymentStatus: PaymentStatus.FAILED,
+    });
+  });
+});
+
+describe("expiredStates", () => {
+  it("returns expired/expired", () => {
+    expect(expiredStates()).toEqual({
+      status: OrderStatus.EXPIRED,
+      paymentStatus: PaymentStatus.EXPIRED,
     });
   });
 });
