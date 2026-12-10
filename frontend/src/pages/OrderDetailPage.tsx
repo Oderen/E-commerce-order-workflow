@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { simulatePayment } from "../api/orders.js";
+import { requestRefund, simulatePayment } from "../api/orders.js";
 import { ErrorPanel } from "../components/ErrorPanel.js";
 import { isOrderNotPayableError } from "../features/orders/order-not-payable.js";
+import { isOrderNotRefundableError } from "../features/orders/order-not-refundable.js";
 import { useAction } from "../hooks/use-action.js";
 import { useOrder } from "../hooks/use-order.js";
 import { formatMoney, formatVatRate } from "../lib/money.js";
@@ -32,6 +33,18 @@ export function OrderDetailPage() {
     return simulatePayment(id, outcome);
   });
 
+  const {
+    run: runRequestRefund,
+    isPending: isRefunding,
+    error: refundError,
+    reset: resetRefundError,
+  } = useAction(() => {
+    if (!id) {
+      return Promise.reject(new Error("Missing order id"));
+    }
+    return requestRefund(id);
+  });
+
   async function handlePay(outcome: PaymentOutcome) {
     const result = await runSimulatePayment(outcome);
     if (result) {
@@ -39,8 +52,16 @@ export function OrderDetailPage() {
     }
   }
 
+  async function handleRefund() {
+    const result = await runRequestRefund();
+    if (result) {
+      setPaidOrder(result.data);
+    }
+  }
+
   function handleRefresh() {
     resetPayError();
+    resetRefundError();
     setPaidOrder(null);
     reload();
   }
@@ -153,7 +174,9 @@ export function OrderDetailPage() {
           ) : order.paymentStatus === "paid" ? (
             <div style={{ marginTop: "1rem" }}>
               <p className="notice-success">Payment successful — your order is confirmed.</p>
-              <p className="product-card__note">Refund actions are not available yet.</p>
+              <button type="button" disabled={isRefunding} onClick={handleRefund}>
+                Request refund
+              </button>
             </div>
           ) : (
             <p className="product-card__note" style={{ marginTop: "1rem" }}>
@@ -169,6 +192,20 @@ export function OrderDetailPage() {
                 </p>
               )}
               <p className="error-text">{payError.message}</p>
+              <button type="button" onClick={handleRefresh}>
+                Refresh order status
+              </button>
+            </div>
+          )}
+
+          {refundError && (
+            <div className="error-panel">
+              {isOrderNotRefundableError(refundError) && (
+                <p className="error-text">
+                  This order&apos;s payment status changed. Refresh to see the current state.
+                </p>
+              )}
+              <p className="error-text">{refundError.message}</p>
               <button type="button" onClick={handleRefresh}>
                 Refresh order status
               </button>

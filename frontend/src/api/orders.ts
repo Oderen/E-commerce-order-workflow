@@ -57,3 +57,7 @@ export function simulatePayment(
     signal,
   });
 }
+
+export function requestRefund(id: string, signal?: AbortSignal): Promise<{ data: OrderDto }> {
+  return request<{ data: OrderDto }>(`/orders/${id}/refunds`, { method: "POST", signal });
+}
