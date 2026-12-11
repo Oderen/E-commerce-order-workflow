@@ -1,5 +1,7 @@
 # AI usage description
 
+I am using Claude Code as AI assistant. Also, I am running AI agent inside docker container in order to explicitly define context for the agent.
+
 At the beginning, I got acquainted with the task requirements by myself, understood the approximate scope of work, and started planning the development.
 
 Firstly, I set up Claude settings at `.claude` and added `CLAUDE.md` via the `/init` command to create a sub-agent development pipeline. It contains various hooks, limitations and rules for the main Claude agent and sub-agents. The agent pipeline is built in the following way: architector sub-agent writes a feature implementation plan (by making research) --> I review/discuss the plan and approve it --> coder writes code according to the plan --> reviewer checks if the code is written correctly and gives back a report --> I review the report and the code and approve or make corrections to the code.
