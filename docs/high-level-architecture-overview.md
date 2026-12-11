@@ -4,65 +4,29 @@
 
 ## Local
 
-The local implementation runs the API and background jobs inside a single Node.js process against one Postgres instance. More explicitly, the API layer (Express routes/controllers/services for products and orders), Postgres as the single data store, and both background jobs (`order-expiry`, `send-pending-emails`) — but running as `setInterval` loops inside the same Node.js process as the API, not as separate worker processes.
-
-The application also showcases an initial production-like setup in the local environment by adding metrics and logging.
+The API and both background jobs (`order-expiry`, `send-pending-emails`) run as `setInterval` loops inside a single Node.js process, against a single Postgres instance — not as separate worker processes. Metrics and logging are included to preview a production-like setup.
 
 **Simulated:**
 
-- The payment provider (two buttons that force a success/failure outcome);
-- Email provider (`SimulatedEmailTransport`, which randomly fails at a configured rate to exercise retry/backoff and dead-lettering, instead of calling a real transactional-email API);
-- Refund confirmation email (simulated synchronously — just logs the action of the refund);
+- Payment provider (two buttons that force a success/failure outcome);
+- Email provider (`SimulatedEmailTransport`, which randomly fails at a configured rate to exercise retry/backoff and dead-lettering);
+- Refund confirmation email (synchronous — just logs the refund action).
 
 ## Production
 
-There are a lot of things to improve here. What can be done also depends on what type of architecture the business is ready to support: monolith, microservices or event-driven. I will assume that it will be a monolith architecture and will focus only on the main improvements.
+The actual solutions between monolith/microservices/event-driven depends on business capabilities.
+I would assume that this is an MVP proejct and it is okay to use monolith architecture. Here are the main improvements:
 
-**Improvements:**
+1. **Move background jobs out of the API process** — the in-process `setInterval` loops have limitations (see [`notes-and-comments.md`](docs/notes-and-comments.md#note-5-1)). A message broker (RabbitMQ or BullMQ+Redis) would let the API produce events/tasks for independent background workers to consume, with distributed locks so scaled-out workers don't double-handle the same task.
+2. **Add caching** (e.g. Redis) to cut DB load and improve response times for frequently-read, rarely-changed data.
+3. **Add a load balancer** in front of multiple stateless API instances for scalability and request validation at the gateway.
+4. **Add observability infrastructure** — centralized log aggregation and metrics storage/visualization (e.g. Prometheus + Promtail/Loki + Grafana) beyond local JSON logs, plus redacting sensitive fields (tokens, passwords) from logs.
+5. **Add real payment and email providers** — payment needs various additions, such as webhook handling, idempotency, supporting schema etc.
+6. **Review application security** — authentication/authorization, rate limiting/abuse protection, secrets management (vault vs `.env`), and input sanitization beyond Zod (TypeORM already mitigates SQL injection).
+7. **Improve reliability & data** — database backups/PITR/replication (single Postgres instance is currently a single point of failure), read replicas if read traffic outgrows writes, connection pooling (PgBouncer) once multiple app instances exist.
+8. **Deployment/operability** — CI/CD pipeline (build, test, migrate, deploy) and a safe migration strategy for deploys.
 
-1. Move `setInterval` loops out of the Node.js process into a separate process/instance.
-
-As mentioned in [`notes-and-comments.md`](docs/notes-and-comments.md#note-5-1) the local decision has certain limitations. In order to eliminate them it is recommended to make handling background tasks independent and move them into a separate process/instance. The main application can produce events/tasks and background workers will consume and handle them. Tools such as RabbitMQ or BullMQ+Redis can be used to achieve this goal.
-
-Also, in order to be able to scale background workers, there is a need to add distributed locks so that multiple instances will not handle the same event/task twice.
-
-2. Add caching
-
-Caching will allow the application to spend fewer resources on extra database queries, thus increasing its performance and response time.
-
-3. Add a load balancer
-
-A load balancer in front of multiple stateless API instances will allow traffic to be redirected across different servers, which will increase the scalability of the system. Also, the load balancer can serve as a gateway that can validate some requests.
-
-4. Add observability and monitoring infrastructure
-
-Although metrics and logs are added in the local application, there is still a lot of work to be done here. There is a need to create centralized log aggregation beyond local JSON logs. For example, collect and store metrics (e.g. via Prometheus) and collect and store logs (e.g. via Promtail and Loki), and display them in a visualization tool (e.g. Grafana).
-
-The logging itself can also be improved by adding additional monitoring fields, and securing logs from displaying various vulnerable data, such as authentication and authorization tokens, passwords, etc.
-
-5. Add real payment and email providers
-
-Of course, the production setup will need to have real payment and email providers. In the context of payment, there will need to be additional infrastructure added with webhook and idempotency handling, a new schema, and much more.
-
-6. Review application security
-
-- Application needs authentication and authorization
-- Rate limiting / abuse protection at the gateway or app layer
-- Secrets management (env vars → a vault/secrets manager, not .env files)
-- Input sanitization beyond Zod validation (e.g., SQL injection is mitigated by TypeORM, but worth stating explicitly)
-
-7. Improve reliability & data
-
-- Make database backups, point-in-time recovery, and a replication/failover strategy (currently single Postgres instance = single point of failure)
-- Read replicas if read traffic (product browsing) grows faster than writes
-- Connection pooling (PgBouncer) once multiple app instances exist
-
-8. Deployment / operability
-
-- Add CI/CD pipeline (build, test, migrate, deploy)
-- Database migration strategy in CI (how migration:run fits into deploys safely — e.g. run before new version is live)
-
-Finishing the main points above will make the system more reliable, scalable and maintainable. However, there are a lot of other questions opened. Their solutions will depend on business capabilities, prioritizations, plans, etc. As this is out of scope, I will skip them.
+Other questions remain open; their resolution depends on business priorities and is out of scope here.
 
 ## Overall picture
 
