@@ -1,6 +1,6 @@
 # High-Level Architecture Diagram (Local vs Production)
 
-![High-level architecture diagram](high-level-architecture.png)
+![High-level architecture diagram](images/high-level-brief-infra.png)
 
 ## Local
 
