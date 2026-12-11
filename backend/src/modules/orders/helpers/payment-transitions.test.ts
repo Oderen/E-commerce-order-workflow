@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { OrderStatus, PaymentStatus } from "../../../common/types/enums.js";
 import {
   expiredStates,
+  getRefundStates,
   isOrderPayable,
   isOrderRefundable,
-  refundedStates,
 } from "./payment-transitions.js";
 
 describe("isOrderPayable", () => {
@@ -65,9 +65,9 @@ describe("isOrderRefundable", () => {
   });
 });
 
-describe("refundedStates", () => {
+describe("getRefundStates", () => {
   it("returns the refunded status/paymentStatus pair", () => {
-    expect(refundedStates()).toEqual({
+    expect(getRefundStates()).toEqual({
       status: OrderStatus.CONFIRMED,
       paymentStatus: PaymentStatus.REFUNDED,
     });
