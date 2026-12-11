@@ -19,17 +19,7 @@ Regarding the country support check, there is no clear requirement on how the co
 
 Regarding the order review, it also requires authentication in order to define customer ownership and which orders exactly to list. As a result, there is again a need for pre-defined users.
 
-##### Existing Table of testing users
-
-There is a list of already-created testing customers, generated from seed data. The aim of this data is to make testing smooth. The following table represents the users:
-
-| Email               | Discount (coupon)                                                                                                          | Delivery Country                  | Currency |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- |
-| alice@example.com   | `GB-WELCOME10` — 10% off (any category); `GB-SOFA20` — 20% off Furniture; `GB-OLD50` — 50% off (any category, **expired**) | GB                                | GBP      |
-| brendan@example.com | `IE-TECH15` — 15% off Electronics                                                                                          | IE                                | EUR      |
-| elodie@example.com  | none                                                                                                                       | FR (unsupported delivery country) | EUR      |
-
-Source: `backend/src/database/seeds/seed-data.ts`.
+Existing table of testing users you can find here: [Testing Users Table](testing-users-table.md)
 
 #### Note 3
 
