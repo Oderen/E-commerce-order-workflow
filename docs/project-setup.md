@@ -54,8 +54,9 @@ Backend: http://localhost:3000 (health check at `/health`, metrics at `/metrics`
 
 ## Option B — Manual / local
 
-Requires a Postgres 17 instance reachable with the credentials in `backend/.env` — either run just the
-`postgres` service from Compose (`docker compose up postgres`) or point at your own install.
+Requires a Postgres 17 instance reachable with the credentials in `backend/.env` — either run just the `postgres` service from Compose (`docker compose up postgres`) or point at your own install.
+
+**Note:** `DB_HOST` must be set to `localhost` instead of `postgres`. The latter option will work only if you run the project via Docker container
 
 Backend:
 
