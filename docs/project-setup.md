@@ -38,8 +38,7 @@ This starts three services (`docker-compose.yml`):
 - `client` — frontend, `npm run dev -- --host 0.0.0.0 --port 5173`, exposed on `5173`; mounts
   `./frontend` into the container
 
-Both `server` and `client` load their env file via `env_file:` (`./backend/.env`, `./frontend/.env`), so
-those files must exist before `docker compose up` — Compose fails fast otherwise.
+Both `server` and `client` load their env file via `env_file:` (`./backend/.env`, `./frontend/.env`), so those files must exist before `docker compose up` — Compose fails fast otherwise.
 
 Run migrations and seed data inside the running `server` container (first run, and after any new
 migration):
@@ -47,6 +46,7 @@ migration):
 ```bash
 docker compose exec server npm run migration:run
 docker compose exec server npm run seed
+docker-compose logs -f server
 ```
 
 Frontend: http://localhost:5173
