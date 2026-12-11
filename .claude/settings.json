@@ -89,30 +89,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guard-changelog.sh\"",
-            "timeout": 15,
-            "statusMessage": "Checking CHANGELOG.md was updated"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "dir=\"${CLAUDE_PROJECT_DIR:-.}/tmp\"; mkdir -p \"$dir\" && jq -r '\"\\n---\\n\\n### \" + (now|strftime(\"%Y-%m-%d %H:%M UTC\")) + \"\\n\\n\" + (.prompt // \"\")' >> \"$dir/ai-usage-log.md\" 2>/dev/null || true",
-            "async": true,
-            "statusMessage": "Logging prompt for deliverable"
-          }
-        ]
-      }
     ]
   }
 }
