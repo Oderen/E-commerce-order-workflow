@@ -9,5 +9,6 @@ This repository was created to complete the Fena assignment ([Assignment](docs/t
 - **8.2. Setup Instructions:** [Project Setup](docs/project-setup.md)
 - **8.3. High-Level Architecture Diagram:** [Architecture High-Level Overview](docs/high-level-architecture-overview.md)
 - **8.4. Technical Decisions and Assumptions:** [Notes, Assumptions, Limitations](docs/notes-and-comments.md)
+- **8.5. Automated Tests:** [Testing Strategy](docs/testing-strategy.md)
 - **8.6. Production Readiness:** [Architecture High-Level Overview](docs/high-level-architecture-overview.md)
 - **8.7. AI-Assisted Development:** [AI-usage description](docs/ai-usage-description.md)
