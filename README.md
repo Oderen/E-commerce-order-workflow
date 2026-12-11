@@ -1,9 +1,13 @@
-# Seed Data — Customers
+# Fena assignment
 
-| Email | Discount (coupon) | Delivery Country | Currency |
-| --- | --- | --- | --- |
-| alice@example.com | `GB-WELCOME10` — 10% off (any category); `GB-SOFA20` — 20% off Furniture; `GB-OLD50` — 50% off (any category, **expired**) | GB | GBP |
-| brendan@example.com | `IE-TECH15` — 15% off Electronics | IE | EUR |
-| elodie@example.com | none | FR (unsupported delivery country) | EUR |
+## Description
 
-Source: `backend/src/database/seeds/seed-data.ts`.
+This repository was created to complete the Fena assignment ([Assignment](docs/task.md)).
+
+## Deliverables
+
+- **8.2. Setup Instructions:** [Project Setup](docs/project-setup.md)
+- **8.3. High-Level Architecture Diagram:** [Architecture High-Level Overview](docs/high-level-architecture-overview.md)
+- **8.4. Technical Decisions and Assumptions:** [Notes, Assumptions, Limitations](docs/notes-and-comments.md)
+- **8.6. Production Readiness:** [Architecture High-Level Overview](docs/high-level-architecture-overview.md)
+- **8.7. AI-Assisted Development:** [AI-usage description](docs/ai-usage-description.md)
