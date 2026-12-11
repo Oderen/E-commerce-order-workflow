@@ -6,6 +6,7 @@ This repository was created to complete the Fena assignment ([Assignment](docs/t
 
 ## Deliverables
 
+- **8.1 Source Code:** [link](https://github.com/Oderen/E-commerce-order-workflow)
 - **8.2. Setup Instructions:** [Project Setup](docs/project-setup.md)
 - **8.3. High-Level Architecture Diagram:** [Architecture High-Level Overview](docs/high-level-architecture-overview.md)
 - **8.4. Technical Decisions and Assumptions:** [Notes, Assumptions, Limitations](docs/notes-and-comments.md)
