@@ -18,4 +18,4 @@ This repository was created to complete the Fena assignment ([Assignment](docs/t
 
 - **General User Flow:** [link](docs/general-user-flow.md)
 - **Testing Users Table:** [Testing Users Table](docs/testing-users-table.md)
-  Please use users from testings users table in order to test the workflow. This will give more smooth reviewal process. Why does this table exist? See [](docs/notes-and-comments.md#note-2)
+  Please use users from testings users table in order to test the workflow. This will give more smooth reviewal process. Why does this table exist? See [Notes, Assumptions, Limitations](docs/notes-and-comments.md#note-2) for more information.
