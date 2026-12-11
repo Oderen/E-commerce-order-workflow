@@ -13,8 +13,8 @@ Two ways to run the project: **Docker Compose** (Postgres + backend + frontend, 
 
 ## Environment variables
 
-Both `backend/` and `frontend/` read configuration from a `.env` file in their respective directory.
-Each package ships a `.env.example` — copy it and fill in real values, don't hand-roll the file from
+Both `backend/` and `frontend/` read configuration from a `.env` file in their respective directory. Each package ships a `.env.example`. The latter deliverately contains values in order to make the reviewing and testing process smooth. It is a known security limitation. In real proejct envs must not be delivered in this way.
+
 scratch:
 
 ```bash
